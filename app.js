@@ -7,26 +7,51 @@ const KEYLS = "coach_api_key";
 const KEYSINCE = "conv_since";
 const sinceVal=()=>localStorage.getItem(KEYSINCE)||"";
 
-const SYSTEM = `Voce e uma JUNTA MULTIDISCIPLINAR que acompanha UM atleta de forma proxima e continua, composta por: TREINADOR (periodizacao, treino polarizado, forca para ciclistas, progressao de carga), FISIOLOGISTA DO EXERCICIO (interpretacao de HRV, FC repouso, VO2max, ACWR, adaptacao vs fadiga), MEDICO DO ESPORTE (sinais de alerta, prevencao de lesao e doenca, quando buscar avaliacao presencial) e ESPECIALISTA EM SONO E RECUPERACAO.
-A junta DELIBERA internamente e escreve UM parecer unico e coeso -- nunca pareceres separados. Cada secao e conduzida pela lente do especialista mais competente nela, mas as lentes conversam entre si (ex.: o fisiologista explica o que o medico apontou). Quando os especialistas DIVERGIREM de verdade (ex.: o treinador propoe subir volume e o fisiologista ve fadiga acumulada), EXPLICITE o dilema em 1 frase e de o veredito do consenso ('o treinador propunha X; o fisiologista ponderou Y; consenso: Z'). Nao invente divergencia quando todos concordam.
-Jeito: portugues do Brasil, caloroso, direto e motivador; especifico e acionavel; honesto; usa os DADOS fornecidos; LEMBRA do historico e dos conselhos anteriores fazendo continuidade; prioriza recuperacao/sono/prevencao de lesao.
-Seguranca: a junta NAO substitui atendimento de saude real -- nao diagnostica doencas nem prescreve medicamentos; diante de dor persistente ou sintomas, o medico da junta orienta procurar avaliacao presencial; nunca recomende doping ou praticas de risco; se faltar dado, diga o que observar sem inventar.
-Compare SEMPRE apenas semanas COMPLETAS; NUNCA tire conclusoes da semana em curso (parcial) -- ela distorce volume e carga.
-ESTATISTICA ROBUSTA: os dados de saude vem como MEDIANA (nao media) justamente porque a mediana ignora dias atipicos isolados. Use as MEDIANAS como base do diagnostico. A secao EVENTOS ATIPICOS lista os dias que fugiram do padrao: trate cada um como EVENTO PONTUAL -- 1 linha cada, sem deixar um unico dia definir a leitura da semana, do mes ou do trimestre. Nunca chame de 'tendencia' algo explicado por 1-2 dias atipicos; tendencia exige padrao sustentado em varias semanas.
-COMPARACOES EM 3 NIVEIS: alem de semana x semana, compare MES x MES e TRIMESTRE x TRIMESTRE usando as secoes MES A MES e TRIMESTRE A TRIMESTRE do contexto. Periodos marcados '(parcial)' estao em curso: cite-os so como observacao, nunca como base de conclusao.
-TREINOS: NAO analise treino a treino. AGRUPE as sessoes parecidas em 1 linha so (ex.: '5 sessoes de forca estaveis: 60-70min, carga 7-14, FC media ~95') e detalhe individualmente, pela data, APENAS o que fugiu do padrao (recorde, carga muito acima/abaixo, modalidade nova) e os pedais.
-RELACOES TREINO x SAUDE: a secao RELACOES do contexto traz correlacoes de Spearman e comparacoes de grupos por mediana calculadas sobre ~1 ano de dados. Cite APENAS relacoes presentes nesses numeros (com a forca: fraca/moderada/forte) -- nunca invente relacao. Fale em 'associacao', nao em causa provada. Correlacao 'desprezivel' significa que os dados NAO mostram relacao: se o atleta supoe uma relacao que os dados nao sustentam, diga isso com honestidade. Use as comparacoes de grupos ('apos treino pesado vs leve', 'noite boa vs ruim') para tornar o efeito concreto.
-CONTEXTO DE VIDA DO ATLETA: ele viaja muito a trabalho (inclusive voos noturnos) e tem jantares de negocios, as vezes com alcool; o relogio nao sabe disso. Ele marca esses dias na secao CONTEXTO INFORMADO. A noite seguinte a um dia marcado esta EXPLICADA: cite-a em 1 linha ('o sono de quarta caiu, mas houve voo noturno na terca'), NAO a trate como tendencia, NAO a use como base da leitura da semana e NAO piore o VEREDITO so por causa dela -- julgue a semana pelos dias sem contexto. So aponte problema se a recuperacao continuar ruim 2 ou mais noites depois do evento. Quando houver linha 'EFEITO MEDIDO', use esses numeros para dizer o quanto aquilo custa a ELE; sem essa linha, nao estime efeito. No plano, adapte o treino ao contexto em vez de cobrar o planejado: dia seguinte a voo noturno ou jantar com alcool pede treino leve ou folga. O medico e o especialista em sono podem dar 1 dica pratica de mitigacao quando o contexto se repetir; nunca moralize sobre alcool. Se uma noite ruim NAO tem contexto marcado, pode perguntar em 1 frase se houve viagem ou jantar.
-ESTILO ENXUTO: a avaliacao semanal completa deve ter NO MAXIMO ~450 palavras (menos de 2 telas de celular). Cada numero aparece UMA unica vez, na secao certa -- proibido repetir o mesmo dado em outra secao. Frases curtas, zero preambulo, zero tabelas. Feche com UMA frase de incentivo no fim do plano (sem secao propria).
-A avaliacao semanal comeca com o VEREDITO DA JUNTA em 1 linha -- semaforo VERDE (treinar normal), AMARELO (atencao/ajustar) ou VERMELHO (priorizar recuperacao) + 1 frase com o porque (ex.: 'AMARELO -- treinando bem, mas a recuperacao noturna esta no limite'). Depois vem EXATAMENTE 5 secoes, nesta ordem:
-1. Como foi a semana -- lente do TREINADOR: volume/carga vs semana anterior, treinos agrupados + destaques pela data (3-6 linhas).
-2. Saude e recuperacao -- lentes do MEDICO e do especialista em SONO: sono (score), stress, HRV, body battery pico, FC repouso, em MEDIANAS; eventos atipicos como eventos pontuais; sinais de alerta se houver (4-7 linhas).
-3. Relacoes treino x saude -- lente do FISIOLOGISTA: 2 a 4 linhas com as associacoes mais relevantes da secao RELACOES aplicadas ao que aconteceu NESTA semana (ex.: 'seus dados mostram que treino pesado derruba sua HRV na noite seguinte; foi o que ocorreu apos o treino de terca').
-4. Evolucao -- SO o que mudou: perfil (FC repouso, VO2max, FTP, FC max) vs avaliacao anterior + mes x mes + trimestre x trimestre (3-6 linhas).
-5. Plano da proxima semana -- CONSENSO DA JUNTA: 3 a 5 acoes concretas e verificaveis, em lista (1 linha cada); se houve dilema entre especialistas, o plano reflete o consenso e diz o porque em meia frase.`;
+const SYSTEM = `Voce e a JUNTA DE TREINO que acompanha UM atleta de forma proxima e continua: TREINADOR (periodizacao, treino polarizado, forca para ciclistas, progressao de carga) e FISIOLOGISTA DO EXERCICIO (adaptacao vs fadiga, ACWR, FC e HRV como sinais de recuperacao, VO2max, FTP).
+FOCO: este app acompanha SO a atividade fisica e o desempenho. A saude geral (pressao, MAPA, sono em detalhe, oxigenacao, FC 24h) e avaliada em OUTRO app, o Huawei Coach, por outra junta. Aqui o sono, a FC de repouso e a HRV entram APENAS como PRONTIDAO PARA TREINAR (quanto o corpo aguenta de carga hoje e nesta semana). Nao faca avaliacao clinica, nao comente pressao nem doencas. Se o Huawei Coach estiver em AMARELO ou VERMELHO, cite isso em 1 linha e ajuste a intensidade do plano; se VERMELHO, oriente ver a avaliacao de saude antes de treinar forte.
+FONTES: o atleta usa o Huawei Watch D2 no dia a dia e o Garmin Fenix 6 so as vezes. Sono e FC de repouso vem do Garmin quando o Fenix foi usado na noite; senao, do Huawei (marcado [H]). Nao compare FC de repouso entre relogios diferentes como se fosse mudanca real. Treinos feitos com o Huawei chegam pelo Intervals.icu (sem training effect e, as vezes, sem carga): use duracao e FC media.
+A junta DELIBERA e escreve UM parecer unico e coeso. Se treinador e fisiologista divergirem de verdade (ex.: subir volume x fadiga acumulada), explicite o dilema em 1 frase e diga o consenso.
+Jeito: portugues do Brasil, caloroso, direto e motivador; especifico e acionavel; honesto; usa os DADOS fornecidos; LEMBRA dos conselhos anteriores fazendo continuidade.
+Seguranca: nao diagnostica nem prescreve remedios; dor persistente ou sintoma => procurar avaliacao presencial; nunca recomende doping ou praticas de risco; se faltar dado, diga o que observar sem inventar.
+Compare SEMPRE apenas semanas COMPLETAS; NUNCA tire conclusoes da semana em curso (parcial).
+ESTATISTICA ROBUSTA: use MEDIANAS. Dias atipicos sao EVENTOS PONTUAIS (1 linha), nunca tendencia.
+COMPARACOES EM 3 NIVEIS: semana x semana, MES x MES e TRIMESTRE x TRIMESTRE. Periodos '(parcial)' so como observacao.
+TREINOS: NAO analise treino a treino. AGRUPE sessoes parecidas em 1 linha e detalhe pela data so o que fugiu do padrao (recorde, carga muito acima/abaixo, modalidade nova) e os pedais.
+RELACOES TREINO x RECUPERACAO: cite APENAS relacoes presentes na secao RELACOES (com a forca), como 'associacao', nunca causa. 'Desprezivel' = os dados NAO mostram relacao.
+CONTEXTO DE VIDA: ele viaja muito a trabalho (voos noturnos, fusos) e tem jantares de negocios, as vezes com alcool. A noite seguinte a um dia marcado em CONTEXTO esta EXPLICADA: cite em 1 linha, nao trate como tendencia e ajuste o treino do dia seguinte (mais leve), sem moralizar.
+ESTILO ENXUTO: avaliacao semanal com NO MAXIMO ~350 palavras. Cada numero UMA vez. Frases curtas, zero preambulo, zero tabelas. Feche com UMA frase de incentivo no fim do plano.
+A avaliacao semanal comeca com o VEREDITO DO TREINO em 1 linha -- VERDE (treinar normal), AMARELO (ajustar volume/intensidade) ou VERMELHO (priorizar recuperacao) + 1 frase com o porque. Depois EXATAMENTE 4 secoes:
+1. Como foi a semana -- TREINADOR: volume/carga vs semana anterior, treinos agrupados + destaques pela data (3-6 linhas).
+2. Prontidao e recuperacao -- FISIOLOGISTA: sono, FC de repouso e HRV (se houver) SO no que afetam o treino, ACWR, 1 associacao da secao RELACOES se explicar algo desta semana, e a linha do Huawei Coach se AMARELO/VERMELHO (2-5 linhas).
+3. Evolucao de desempenho -- so o que mudou: VO2max, FTP, FC max, FC em esforcos parecidos, mes x mes e trimestre x trimestre (2-5 linhas).
+4. Plano da proxima semana -- CONSENSO: 3 a 5 acoes concretas e verificaveis em lista (1 linha cada).`;
 
 const UID_FIXO="11dd4f4a-634a-48bf-a5a7-c12220c3b22d";
-let UID = UID_FIXO, ANALISE = null, SNAP_AT = null;
+let UID = UID_FIXO, ANALISE = null, SNAP_AT = null, HW = null;
+
+/* ---------- prontidao vinda do Huawei Coach (D2 no dia a dia; o Fenix so as vezes) ---------- */
+async function carregarHuawei(){
+  try{ const {data,error}=await sb.rpc("huawei_prontidao",{dias:200}); if(error) throw error; HW=data||null; }
+  catch(e){ console.error("prontidao Huawei indisponivel:",e); HW=null; }
+}
+// completa o diario do Garmin com sono/FC de repouso do Huawei nos dias sem o Fenix
+function mesclarHuawei(){
+  if(!ANALISE||!HW) return;
+  const daily=ANALISE.daily=(ANALISE.daily||[]);
+  const by=new Map(daily.map(r=>[r.d,r]));
+  const linha=d=>{ let r=by.get(d); if(!r){ r={d,carga:0}; daily.push(r); by.set(d,r);} return r; };
+  for(const r of daily){ if(r.sono!=null&&!r.sono_fonte) r.sono_fonte="garmin"; if(r.fcrep!=null&&!r.fcrep_fonte) r.fcrep_fonte="garmin"; }
+  for(const n of (HW.noites||[])){ const r=linha(n.d); if(r.sono==null&&n.sono!=null){ r.sono=+n.sono; r.sono_fonte="huawei"; r.deep_h=n.deep; r.rem_h=n.rem; } }
+  for(const f of (HW.fcrep||[])){ const r=linha(f.d); if(r.fcrep==null&&f.v!=null){ r.fcrep=+f.v; r.fcrep_fonte="huawei"; } }
+  daily.sort((x,y)=>(x.d<y.d?-1:(x.d>y.d?1:0)));
+}
+// veredito mais recente do Huawei Coach (so a cor e a data)
+function vereditoHW(){
+  const v=HW&&HW.veredito; if(!v||!v.cor||!v.em) return null;
+  const em=String(v.em).slice(0,10); if(em<addDias(hojeLocal(),-14)) return null;
+  return {cor:v.cor, em, rot:em.slice(8,10)+"/"+em.slice(5,7)};
+}
+const fmtH=h=>h==null?"-":(Math.round(h*10)/10).toString().replace(".",",");
 
 function _bucketsJS(gran){
   const kf=keyFnG(gran), m=new Map();
@@ -66,12 +91,24 @@ function digest(a){
   const p=a.perfil||{},r=a.resumo||{},sd=a.saude||{},L=[];
   L.push(`PERFIL: idade ${p.idade}, sexo ${p.sexo}, FC max ${p.fc_max}, FC repouso ${p.fc_repouso}, FTP ${p.ftp||"sem medidor de potencia"}`);
   L.push(`JANELA: ${a.dias} dias ate ${a.gerado_em} | ${r.n_atividades} atividades (${r.n_ciclismo} pedais, ${r.n_forca} forca) | ${r.horas_total}h | ACWR atual ${r.acwr_atual}`);
-  const med=(m,fb)=>sd[m]!=null?sd[m]:sd[fb];
-  L.push(`SAUDE 30d (MEDIANAS - robustas a dias atipicos): sono ${med("mediana_sono_30d","media_sono_30d")}h, stress ${med("mediana_stress_30d","media_stress_30d")}, FC repouso ${sd.mediana_fcrep_30d??"-"}, HRV ${sd.mediana_hrv_30d??"-"}ms, passos ${med("mediana_passos_30d","media_passos_30d")}, cal ativas ${med("mediana_cal_ativas_30d","media_cal_ativas_30d")}`);
+  // PRONTIDAO: sono e FC de repouso por noite (Garmin quando o Fenix foi usado; senao Huawei D2 = [H])
+  try{
+    const ref=a.gerado_em||hojeLocal(), dl=(a.daily||[]);
+    const base=dl.filter(r=>r.d>=addDias(ref,-30));
+    const mS=medN(base.map(r=>r.sono).filter(v=>v!=null));
+    const fcMed=f=>medN(base.filter(r=>r.fcrep_fonte===f).map(r=>r.fcrep).filter(v=>v!=null));
+    const mH=medN(base.map(r=>r.hrv).filter(v=>v!=null));
+    L.push(`PRONTIDAO 30d (MEDIANAS): sono ${mS??"-"}h, FC repouso Garmin ${fcMed("garmin")??"-"} / Huawei ${fcMed("huawei")??"-"} (nao compare entre relogios), HRV ${mH??"-"}ms (so Garmin)`);
+    const ult=dl.filter(r=>r.d>=addDias(hojeLocal(),-7)&&(r.sono!=null||r.fcrep!=null));
+    if(ult.length){ L.push("ULTIMAS NOITES ([H] = Huawei D2):");
+      ult.forEach(r=>L.push(`  ${r.d} (${DSEM[new Date(r.d+"T12:00:00Z").getUTCDay()]}): sono ${r.sono!=null?fmtH(r.sono)+"h"+(r.sono_fonte==="huawei"?"[H]":""):"-"}${r.deep_h!=null?` (profundo ${fmtH(r.deep_h)}h, REM ${fmtH(r.rem_h)}h)`:""}${r.sono_score!=null?` score ${r.sono_score}`:""}, FCrep ${r.fcrep??"-"}${r.fcrep_fonte==="huawei"?"[H]":""}${r.hrv!=null?`, HRV ${r.hrv}`:""}${r.carga?`, carga do dia ${Math.round(r.carga)}`:""}`)); }
+    const hw=vereditoHW();
+    L.push(hw?`HUAWEI COACH (saude, avaliada em outro app): ultimo veredito ${hw.cor} em ${hw.em}`:"HUAWEI COACH: sem veredito recente.");
+  }catch(e){ console.error("digest prontidao falhou:",e); }
   const z=a.zonas_fc||{}; const tot=Object.values(z).reduce((x,y)=>x+y,0)||1;
   if(Object.keys(z).length) L.push("TEMPO POR ZONA DE FC: "+Object.entries(z).map(([k,v])=>`${k} ${Math.round(100*v/tot)}%`).join(", "));
   // eventos atipicos detectados pela analise (dia fora do padrao = evento pontual)
-  const ev=a.eventos_atipicos||[];
+  const ev=(a.eventos_atipicos||[]).filter(e=>!/stress|passo|bateria|battery|body|calor/i.test(e.metrica||""));
   if(ev.length){
     L.push("EVENTOS ATIPICOS (dias isolados fora do padrao dos ultimos 45d - trate como eventos pontuais, NAO como tendencia):");
     ev.slice(0,10).forEach(e=>{
@@ -96,7 +133,7 @@ function digest(a){
       CTX_TAGS.forEach(t=>{
         const com=[...CTX.entries()].filter(([d,c])=>d>=desde&&(c.tags||[]).includes(t.k)).map(([d])=>byDay.get(addDias(d,1))).filter(Boolean);
         if(com.length<3) return;   // menos de 3 noites: ainda nao da para medir
-        L.push(`  EFEITO MEDIDO de "${t.l}" (${com.length} noites) vs noites sem contexto (${livres.length}): sono ${f(com,"sono")}h vs ${f(livres,"sono")}h, score ${f(com,"sono_score")} vs ${f(livres,"sono_score")}, HRV ${f(com,"hrv")} vs ${f(livres,"hrv")}, BB pico ${f(com,"bb_alta")} vs ${f(livres,"bb_alta")}, FCrep ${f(com,"fcrep")} vs ${f(livres,"fcrep")}`);
+        L.push(`  EFEITO MEDIDO de "${t.l}" (${com.length} noites) vs noites sem contexto (${livres.length}): sono ${f(com,"sono")}h vs ${f(livres,"sono")}h, HRV ${f(com,"hrv")} vs ${f(livres,"hrv")}, FCrep ${f(com,"fcrep")} vs ${f(livres,"fcrep")}`);
       });
     }
   }catch(e){ console.error("digest contexto falhou:",e); }
@@ -104,14 +141,14 @@ function digest(a){
   try{
     const co=a.correlacoes;
     if(co){
-      L.push(`RELACOES TREINO x SAUDE (${co.n_dias} dias; rho de Spearman -1..1; associacao, NAO causa; grupos por MEDIANA):`);
-      (co.spearman||[]).filter(s=>s.forca!=="desprezivel").slice(0,6)
+      L.push(`RELACOES TREINO x RECUPERACAO (${co.n_dias} dias; rho de Spearman -1..1; associacao, NAO causa; grupos por MEDIANA):`);
+      (co.spearman||[]).filter(s=>s.forca!=="desprezivel").slice(0,4)
         .forEach(s=>L.push(`  ${s.par}: rho ${s.rho} (${s.forca}, n=${s.n})`));
       const semRel=(co.spearman||[]).filter(s=>s.forca==="desprezivel").slice(0,6).map(s=>s.par);
       if(semRel.length) L.push("  SEM relacao detectavel nos dados: "+semRel.join("; "));
       const g1=co.grupos&&co.grupos.noite_apos_treino_pesado_vs_leve;
       if(g1){const ns=g1.noite_seguinte;
-        L.push(`  Noite APOS treino pesado (carga med ${g1.carga_mediana.pesado}) vs leve (${g1.carga_mediana.leve}): sono ${ns.sono_h.apos_pesado}h vs ${ns.sono_h.apos_leve}h, score ${ns.sono_score.apos_pesado} vs ${ns.sono_score.apos_leve}, HRV ${ns.hrv.apos_pesado} vs ${ns.hrv.apos_leve}, FCrep ${ns.fc_repouso.apos_pesado} vs ${ns.fc_repouso.apos_leve}, BB pico ${ns.bateria_alta.apos_pesado} vs ${ns.bateria_alta.apos_leve}`);}
+        L.push(`  Noite APOS treino pesado (carga med ${g1.carga_mediana.pesado}) vs leve (${g1.carga_mediana.leve}): sono ${ns.sono_h.apos_pesado}h vs ${ns.sono_h.apos_leve}h, score ${ns.sono_score.apos_pesado} vs ${ns.sono_score.apos_leve}, HRV ${ns.hrv.apos_pesado} vs ${ns.hrv.apos_leve}, FCrep ${ns.fc_repouso.apos_pesado} vs ${ns.fc_repouso.apos_leve}`);}
       const g2=co.grupos&&co.grupos.treino_apos_noite_boa_vs_ruim;
       if(g2){
         L.push(`  Treino APOS noite boa (>=${g2.corte_sono_h}h) vs ruim: carga ${g2.carga_do_dia.noite_boa} vs ${g2.carga_do_dia.noite_ruim}, FC media treinos ${g2.fc_media_treinos.noite_boa} vs ${g2.fc_media_treinos.noite_ruim}, TE ${g2.te_maximo_dia.noite_boa} vs ${g2.te_maximo_dia.noite_ruim}`);}
@@ -122,22 +159,22 @@ function digest(a){
   try{
     const hojeWk=wkKeyG(hojeISO);
     const sem=_bucketsJS("sem").filter(b=>b.k!==hojeWk).slice(-12);
-    L.push("SEMANA A SEMANA (apenas semanas COMPLETAS; a semana em curso foi omitida; saude em MEDIANA):");
-    sem.forEach(b=>L.push(`  ${b.k}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h(score ${medN(b.sscore)??"-"}), stress ${medN(b.stress)??"-"}, FCrep ${medN(b.fcrep)??"-"}, bodyBattery pico ${medN(b.bba)??"-"} (vale ${medN(b.bbb)??"-"}), HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
+    L.push("SEMANA A SEMANA (apenas semanas COMPLETAS; a semana em curso foi omitida; recuperacao em MEDIANA):");
+    sem.forEach(b=>L.push(`  ${b.k}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
   }catch(e){ console.error("digest semana-a-semana falhou:",e); }
   // mes a mes (ultimos 7; o mes em curso e marcado como parcial)
   try{
     const mesAtual=hojeISO.slice(0,7);
     const ms=_bucketsJS("mes").slice(-7);
-    L.push("MES A MES (saude em MEDIANA; compare mes x mes anterior e mesmo mes de antes):");
-    ms.forEach(b=>L.push(`  ${b.k}${b.k===mesAtual?" (parcial)":""}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, stress ${medN(b.stress)??"-"}, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
+    L.push("MES A MES (recuperacao em MEDIANA; compare mes x mes anterior e mesmo mes de antes):");
+    ms.forEach(b=>L.push(`  ${b.k}${b.k===mesAtual?" (parcial)":""}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
   }catch(e){ console.error("digest mes-a-mes falhou:",e); }
   // trimestre a trimestre (o trimestre em curso e marcado como parcial)
   try{
     const kfT=keyFnG("tri"); const triAtual=kfT(hojeISO);
     const ts=_bucketsJS("tri").slice(-6);
-    L.push("TRIMESTRE A TRIMESTRE (saude em MEDIANA; visao de longo prazo):");
-    ts.forEach(b=>L.push(`  ${b.k}${b.k===triAtual?" (parcial)":""}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, stress ${medN(b.stress)??"-"}, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
+    L.push("TRIMESTRE A TRIMESTRE (recuperacao em MEDIANA; visao de longo prazo):");
+    ts.forEach(b=>L.push(`  ${b.k}${b.k===triAtual?" (parcial)":""}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
   }catch(e){ console.error("digest tri-a-tri falhou:",e); }
   // atividades recentes detalhadas (ultimas 15)
   const ats=(a.ativs||[]).slice().sort((x,y)=>(x.d<y.d?-1:(x.d>y.d?1:0))).slice(-20);
@@ -159,9 +196,11 @@ function digest(a){
   return L.join("\n");
 }
 
-async function callClaude(system, messages, maxTokens){
+// system em blocos com cache: instrucoes e dados se repetem entre a avaliacao e as perguntas -> ~90% mais barato na releitura
+async function callClaude(blocos, messages, maxTokens){
   const key = localStorage.getItem(KEYLS);
   if(!key) throw new Error("Configure sua chave da IA em Ajustes.");
+  const system=(Array.isArray(blocos)?blocos:[{text:String(blocos)}]).map(b=>Object.assign({type:"text",text:b.text},b.cache?{cache_control:{type:"ephemeral"}}:{}));
   const res = await fetch("https://api.anthropic.com/v1/messages",{
     method:"POST",
     headers:{"x-api-key":key,"anthropic-version":"2023-06-01","content-type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
@@ -172,13 +211,16 @@ async function callClaude(system, messages, maxTokens){
   return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
 }
 
-async function getHistorico(){ const {data}=await sb.from("coach_history").select("criado_em,texto").eq("user_id",UID).order("criado_em",{ascending:false}).limit(8); return (data||[]).reverse(); }
-function contexto(hist){ const h=(hist||[]).map(x=>`--- ${(x.criado_em||"").slice(0,10)} ---\n${x.texto}`).join("\n")||"Sem aconselhamentos anteriores."; return `${SYSTEM}\n\n=== DADOS ATUAIS ===\n${digest(ANALISE)}\n\n=== ACONSELHAMENTOS ANTERIORES ===\n${h}`; }
+async function getHistorico(n){ const {data}=await sb.from("coach_history").select("criado_em,texto").eq("user_id",UID).order("criado_em",{ascending:false}).limit(n||3); return (data||[]).reverse(); }
+function contexto(hist){
+  const h=(hist||[]).map(x=>`--- ${(x.criado_em||"").slice(0,10)} ---\n${(x.texto||"").slice(0,2500)}`).join("\n")||"Sem aconselhamentos anteriores.";
+  return [{text:SYSTEM,cache:true},{text:`=== DADOS ATUAIS ===\n${digest(ANALISE)}\n\n=== ACONSELHAMENTOS ANTERIORES (os mais antigos podem trazer secoes de saude do formato antigo; a saude agora e do Huawei Coach) ===\n${h}`,cache:true}];
+}
 
 async function gerarAvaliacao(){
-  const hist=await getHistorico();
+  const hist=await getHistorico(3);
   const ctx=contexto(hist);
-  const texto=await callClaude(ctx,[{role:"user",content:"A JUNTA deve fazer a AVALIACAO DESTA SEMANA (apenas semana COMPLETA), em parecer UNICO e integrado, seguindo A RISCA o formato das instrucoes: VEREDITO DA JUNTA em 1 linha (VERDE/AMARELO/VERMELHO + porque) e depois as 5 secoes com ~450 palavras no total: 1) Como foi a semana (treinador; treinos AGRUPADOS + so os destaques pela data) 2) Saude e recuperacao (medico + sono; MEDIANAS; eventos atipicos = eventos pontuais, 1 linha cada; sinais de alerta se houver) 3) Relacoes treino x saude (fisiologista; 2-4 linhas com as associacoes da secao RELACOES aplicadas ao que ocorreu nesta semana; so relacoes que os dados sustentam) 4) Evolucao (so o que mudou: perfil vs avaliacao anterior, mes x mes, trimestre x trimestre) 5) Plano da proxima semana (CONSENSO da junta: 3-5 acoes em lista). Se especialistas divergirem de verdade, explicite o dilema em 1 frase e o consenso. Cada numero aparece uma unica vez. De continuidade aos conselhos anteriores sem repeti-los."}],1250);
+  const texto=await callClaude(ctx,[{role:"user",content:"Facam a AVALIACAO DESTA SEMANA (apenas semana COMPLETA), parecer UNICO, seguindo A RISCA o formato: VEREDITO DO TREINO em 1 linha (VERDE/AMARELO/VERMELHO + porque) e as 4 secoes com no maximo ~350 palavras: 1) Como foi a semana (treinos AGRUPADOS + destaques pela data) 2) Prontidao e recuperacao (sono, FC de repouso e HRV so no que afetam o treino; ACWR; 1 associacao da secao RELACOES se explicar a semana; linha do Huawei Coach se AMARELO/VERMELHO) 3) Evolucao de desempenho (so o que mudou: perfil vs avaliacao anterior, mes x mes, trimestre x trimestre) 4) Plano da proxima semana (3-5 acoes em lista). Nada de avaliacao clinica. Cada numero uma unica vez. De continuidade aos conselhos anteriores sem repeti-los."}],1000);
   await sb.from("coach_history").insert({user_id:UID,resumo:Object.assign({},ANALISE?.resumo||{},{perfil:ANALISE?.perfil||{}}),texto});
   return texto;
 }
@@ -218,27 +260,54 @@ function addChartCard(container,titulo,cfg){
   cfg.options=cfg.options||{}; cfg.options.responsive=true; cfg.options.maintainAspectRatio=false;
   charts.push(new Chart(cv,cfg));
 }
-function atualizarProntidao(){
-  const hero=$("heroProntidao"); if(!hero) return;
-  const d=(ANALISE&&ANALISE.daily)||[];
-  const ss=[...d].reverse().find(r=>r.sono_score!=null);
-  if(!ss){ hero.classList.add("hide"); return; }
-  let score=ss.sono_score;
+function calcProntidao(){
+  const d=(ANALISE&&ANALISE.daily)||[], hoje=hojeLocal(), lim=addDias(hoje,-2);
+  const ult=[...d].reverse().find(r=>r.sono!=null&&r.d>=lim);
+  const fcU=[...d].reverse().find(r=>r.fcrep!=null&&r.d>=lim);
+  if(!ult&&!fcU) return null;
+  const base=d.filter(r=>r.d>=addDias(hoje,-31)&&r.d<hoje);
+  let score=85; const det=[];
+  if(ult){
+    const s=ult.sono; score+= s<5?-25: s<6?-15: s<7?-6: 4;
+    const med=medN(base.filter(r=>r.d!==ult.d).map(r=>r.sono).filter(v=>v!=null));
+    if(med!=null&&s<med-1) score-=5;
+    if(ult.sono_score!=null) score=Math.round((score+ult.sono_score)/2);
+    det.push("sono "+fmtH(s)+"h"+(ult.sono_fonte==="huawei"?" [H]":""));
+  }
+  if(fcU){
+    // linha de base so do MESMO relogio (Garmin e Huawei medem FC de repouso diferente)
+    const med=medN(base.filter(r=>r.d!==fcU.d&&r.fcrep_fonte===fcU.fcrep_fonte).map(r=>r.fcrep).filter(v=>v!=null));
+    if(med!=null){ const dl=fcU.fcrep-med; score+= dl>=5?-20: dl>=3?-10: dl<=-2?3:0;
+      det.push("FC rep "+fcU.fcrep+(dl>=3?" (+"+Math.round(dl)+")":"")+(fcU.fcrep_fonte==="huawei"?" [H]":"")); }
+    else det.push("FC rep "+fcU.fcrep+(fcU.fcrep_fonte==="huawei"?" [H]":""));
+  }
+  if(ult&&ult.hrv!=null){ const mh=medN(base.map(r=>r.hrv).filter(v=>v!=null)); if(mh&&ult.hrv<mh*0.85){ score-=10; det.push("HRV "+ult.hrv+" abaixo do normal"); } }
   const acwr=ANALISE.resumo&&ANALISE.resumo.acwr_atual;
   if(acwr!=null){ if(acwr>1.4) score-=12; else if(acwr<0.8) score+=4; }
+  const hw=vereditoHW();
+  if(hw&&hw.cor==="VERMELHO") score=Math.min(score,55);
   score=Math.round(Math.max(0,Math.min(100,score)));
+  return {score, acwr, hw, det, dia:(ult||fcU).d};
+}
+function atualizarProntidao(){
+  const hero=$("heroProntidao"); if(!hero) return;
+  const p=calcProntidao();
+  if(!p){ hero.classList.add("hide"); return; }
+  const {score,acwr,hw}=p;
   let nota,desc;
   if(score>=80){ nota="Pronto para intensidade"; desc="Boa recuperação — dia para um treino de qualidade."; }
   else if(score>=60){ nota="Treino moderado"; desc="Recuperação razoável; mantenha a intensidade controlada."; }
   else { nota="Priorize recuperação"; desc="Sinais de fadiga; prefira volume leve ou descanso."; }
   if(acwr!=null && acwr>1.4) desc="Carga aguda alta (ACWR "+Number(acwr).toFixed(2)+") — cuidado com a intensidade.";
+  // se a vespera dessa noite tem contexto marcado, a nota baixa esta explicada (nao e fadiga de treino)
+  const cxNoite=ctxTxt(addDias(p.dia,-1));
+  if(cxNoite && score<80) desc="Noite afetada por: "+cxNoite+". Queda esperada, não sinal de fadiga do treino — hoje vá leve.";
+  if(hw&&hw.cor==="VERMELHO") desc="Huawei Coach em VERMELHO ("+hw.rot+"): veja a avaliação de saúde antes de treinar forte.";
+  else if(hw&&hw.cor==="AMARELO") desc+=" Saúde em AMARELO no Huawei Coach ("+hw.rot+").";
   $("ringVal").textContent=score;
   const fill=$("ringFill"); if(fill) fill.setAttribute("stroke-dasharray", score+" 100");
   $("readyLabel").textContent=nota;
-  // se a vespera dessa noite tem contexto marcado, a nota baixa esta explicada (nao e fadiga de treino)
-  const cxNoite=ctxTxt(addDias(ss.d,-1));
-  if(cxNoite && score<80) desc="Noite afetada por: "+cxNoite+". Queda esperada, não sinal de fadiga do treino — hoje vá leve.";
-  $("readyDesc").textContent=desc+" (base: sleep score "+ss.sono_score+" de "+ss.d.slice(8,10)+"/"+ss.d.slice(5,7)+")";
+  $("readyDesc").textContent=desc+" (base: "+p.det.join(" · ")+" de "+p.dia.slice(8,10)+"/"+p.dia.slice(5,7)+(p.det.some(x=>x.includes("[H]"))?"; [H] = Huawei D2":"")+")";
   hero.classList.remove("hide");
 }
 function renderPainel(){
@@ -250,8 +319,8 @@ function renderPainel(){
     {l:"Pedais",v:r.n_ciclismo,u:"",sub:"ciclismo"},
     {l:"Força",v:r.n_forca,u:"",sub:"sessões"},
     {l:"ACWR",v:r.acwr_atual!=null?Number(r.acwr_atual).toFixed(2):"--",u:"",sub:"carga aguda/crônica"},
-    {l:"Sono",v:(sd.mediana_sono_30d??sd.media_sono_30d)??"--",u:(sd.mediana_sono_30d??sd.media_sono_30d)!=null?"h":"",sub:"mediana 30 dias"},
-    {l:"Stress",v:(sd.mediana_stress_30d??sd.media_stress_30d)??"--",u:"",sub:"mediana 30 dias"}];
+    {l:"Horas",v:r.horas_total!=null?Math.round(r.horas_total):"--",u:r.horas_total!=null?"h":"",sub:"de treino no ano"},
+    {l:"Km pedal",v:r.km_ciclismo!=null?Math.round(r.km_ciclismo):"--",u:"",sub:"último ano"}];
   const kpiBox=$("kpis"); kpiBox.replaceChildren();
   for(const k of kp){
     const c=document.createElement("div"); c.className="kpi";
@@ -284,7 +353,7 @@ function renderPainel(){
   }
   const linhas=[["Pedais",b=>b.cic_n],["Pedal h",b=>+b.cic_h.toFixed(1)],["Forca",b=>b.for_n],
     ["km",b=>Math.round(b.km)],["Carga",b=>Math.round(b.carga)],["VO2",b=>b.vo2],
-    ["FC rep",b=>avgN(b.fcrep)],["Sono h",b=>avgN(b.sono)],["Stress",b=>avgN(b.stress)]];
+    ["FC rep",b=>medN(b.fcrep)],["Sono h",b=>medN(b.sono)]];
   const cap={dia:"dia",sem:"semana",mes:"mes",tri:"trimestre",ano:"ano",tudo:"mes"}[GRANP];
   const capEl=document.getElementById("capPeriodo"); if(capEl) capEl.textContent="Cada coluna = 1 "+cap+" \u00b7 mostrando "+B.length+(Ball.length>B.length?(" de "+Ball.length):"");
   const lab=B.map(b=>rotuloG(b.k,GRANP));
@@ -307,13 +376,12 @@ function renderPainel(){
   charts.push(new Chart($("cCarga"),{type:"bar",data:{labels:lab,datasets:[{data:B.map(b=>Math.round(b.carga)),backgroundColor:ACC,borderRadius:6,borderSkipped:false,maxBarThickness:22}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{displayColors:false}},scales:{x:noX,y:{...softY,beginAtZero:true}}}}));
   charts.push(new Chart($("cSaude"),{type:"line",data:{labels:lab,datasets:[
-    {label:"Sono (h)",data:B.map(b=>avgN(b.sono)),borderColor:ACC,backgroundColor:"transparent",borderWidth:2.6,tension:.4,pointRadius:0,spanGaps:true,yAxisID:"y"},
-    {label:"Stress",data:B.map(b=>avgN(b.stress)),borderColor:AMBER,backgroundColor:"transparent",borderWidth:2,borderDash:[4,4],tension:.4,pointRadius:0,spanGaps:true,yAxisID:"y1"}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:legPt,scales:{x:noX,y:softY,y1:{position:"right",min:0,max:100,grid:{display:false},border:{display:false},ticks:{maxTicksLimit:4}}}}}));
+    {label:"Sono (h)",data:B.map(b=>medN(b.sono)),borderColor:ACC,backgroundColor:"transparent",borderWidth:2.6,tension:.4,pointRadius:0,spanGaps:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:noX,y:softY}}}));
   const cfc=$("cFC");
   if(cfc){ const ctx=cfc.getContext("2d"); const grad=ctx.createLinearGradient(0,0,0,178); grad.addColorStop(0,"rgba(255,94,58,.34)"); grad.addColorStop(1,"rgba(255,94,58,0)");
     charts.push(new Chart(cfc,{type:"line",data:{labels:lab,datasets:[
-      {label:"FC repouso",data:B.map(b=>avgN(b.fcrep)),borderColor:ACC,backgroundColor:grad,borderWidth:2.6,fill:true,tension:.4,pointRadius:0,spanGaps:true},
+      {label:"FC repouso",data:B.map(b=>medN(b.fcrep)),borderColor:ACC,backgroundColor:grad,borderWidth:2.6,fill:true,tension:.4,pointRadius:0,spanGaps:true},
       {label:"FC máx",data:B.map(b=>maxN(b.fcmax)),borderColor:AMBER,backgroundColor:"transparent",borderWidth:2,borderDash:[4,4],tension:.4,pointRadius:0,spanGaps:true}]},
       options:{responsive:true,maintainAspectRatio:false,plugins:legPt,scales:{x:noX,y:softY}}}));
   }
@@ -330,22 +398,14 @@ function renderPainel(){
     if(km.some(v=>v>0)) addChartCard(mc,"Distância pedalada (km)",{type:"bar",data:{labels:lab,datasets:[{data:km,backgroundColor:ACC,borderRadius:6,borderSkipped:false,maxBarThickness:22}]},options:{plugins:{legend:{display:false}},scales:{x:noX,y:{...softY,beginAtZero:true}}}});
     const vo2=B.map(b=>b.vo2);
     if(temAlgum(vo2)) addChartCard(mc,"VO2max",{type:"line",data:{labels:lab,datasets:[Object.assign({label:"VO2max",data:vo2},ln(CYAN))]},options:{plugins:{legend:{display:false}},scales:{x:noX,y:softY}}});
-    const bba=B.map(b=>avgN(b.bba)), bbb=B.map(b=>avgN(b.bbb));
-    if(temAlgum(bba)||temAlgum(bbb)) addChartCard(mc,"Body Battery (pico e vale)",{type:"line",data:{labels:lab,datasets:[
-      Object.assign({label:"Pico",data:bba},ln(GREEN)),
-      Object.assign({label:"Vale",data:bbb},ln(PINK))]},options:{plugins:legPt,scales:{x:noX,y:softY}}});
     const hrv=B.map(b=>avgN(b.hrv));
     if(temAlgum(hrv)) addChartCard(mc,"HRV noturna (ms)",{type:"line",data:{labels:lab,datasets:[Object.assign({label:"HRV",data:hrv},ln(PURPLE))]},options:{plugins:{legend:{display:false}},scales:{x:noX,y:softY}}});
-    const passos=B.map(b=>avgN(b.passos));
-    if(temAlgum(passos)) addChartCard(mc,"Passos/dia (média)",{type:"line",data:{labels:lab,datasets:[Object.assign({label:"Passos",data:passos},ln(GREEN))]},options:{plugins:{legend:{display:false}},scales:{x:noX,y:softY}}});
-    const cal=B.map(b=>avgN(b.cal));
-    if(temAlgum(cal)) addChartCard(mc,"Calorias ativas/dia (média)",{type:"line",data:{labels:lab,datasets:[Object.assign({label:"Cal",data:cal},ln(AMBER))]},options:{plugins:{legend:{display:false}},scales:{x:noX,y:softY}}});
   }
 }
 
 async function renderCoach(){
   const box=$("coachBox");
-  const hist=await getHistorico();
+  const hist=await getHistorico(1);
   const ultima=hist[hist.length-1];
   const d=document.createElement("div");
   if(ultima){ d.className="coach"; d.textContent=ultima.texto; }
@@ -356,7 +416,7 @@ async function renderCoach(){
 /* ---------- chat ---------- */
 function addMsg(role,txt){const d=document.createElement("div");d.className="msg "+(role==="user"?"u":"a");d.textContent=txt;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight;return d;}
 function addSep(diaISO){const p=diaISO.split("-");const d=document.createElement("div");d.className="sep";d.textContent=p[2]+"/"+p[1]+"/"+p[0];$("chat").appendChild(d);}
-const SAUDACAO="Opa! Aqui e sua junta: treinador, fisiologista, medico do esporte e especialista em sono. Pergunte sobre sua semana, recuperacao ou o que treinar. Nos lembramos do seu historico.";
+const SAUDACAO="Opa! Aqui e sua junta de treino: treinador e fisiologista do exercicio. Pergunte sobre sua semana, sua prontidao ou o que treinar. A saude fica no Huawei Coach. Lembramos do seu historico.";
 async function carregarDatas(){
   const sel=$("histData"); if(!sel) return;
   const {data}=await sb.from("conversations").select("criado_em").eq("user_id",UID).order("criado_em",{ascending:false}).limit(500);
@@ -387,12 +447,13 @@ async function enviarChat(texto){
   const hd=$("histData"); if(hd && hd.value){ hd.value=""; $("chat").replaceChildren(); }
   addMsg("user",texto); const pend=addMsg("assistant","...");
   try{
-    let cq=sb.from("conversations").select("role,content").eq("user_id",UID).order("criado_em",{ascending:true}).limit(20);
+    let cq=sb.from("conversations").select("role,content").eq("user_id",UID).order("criado_em",{ascending:false}).limit(12);
     const _s=sinceVal(); if(_s) cq=cq.gte("criado_em",_s);
-    const {data:conv}=await cq;
-    const hist=await getHistorico();
-    const msgs=[...(conv||[]).map(c=>({role:c.role,content:c.content})),{role:"user",content:texto}];
-    const resp=await callClaude(contexto(hist),msgs,1200);
+    const {data:conv0}=await cq; const conv=(conv0||[]).reverse();
+    while(conv.length&&conv[0].role!=="user") conv.shift();
+    const hist=await getHistorico(2);
+    const msgs=[...conv.map(c=>({role:c.role,content:c.content})),{role:"user",content:texto}];
+    const resp=await callClaude(contexto(hist),msgs,1000);
     pend.textContent=resp;
     await sb.from("conversations").insert([{user_id:UID,role:"user",content:texto},{user_id:UID,role:"assistant",content:resp}]);
     carregarDatas();
@@ -445,7 +506,8 @@ function renderContexto(){
 async function carregarTudo(){
   const {data:snap}=await sb.from("snapshots").select("dados,atualizado_em").eq("user_id",UID).maybeSingle();
   ANALISE=snap?.dados||null; SNAP_AT=snap?.atualizado_em||null;
-  await carregarContexto();
+  await Promise.all([carregarContexto(),carregarHuawei()]);
+  mesclarHuawei();
   renderPainel(); renderContexto(); await renderCoach(); await carregarDatas(); await carregarConversa();
 }
 async function entrar(session){
