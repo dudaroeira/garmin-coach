@@ -16,6 +16,7 @@ Seguranca: nao diagnostica nem prescreve remedios; dor persistente ou sintoma =>
 Compare SEMPRE apenas semanas COMPLETAS; NUNCA tire conclusoes da semana em curso (parcial).
 ESTATISTICA ROBUSTA: use MEDIANAS. Dias atipicos sao EVENTOS PONTUAIS (1 linha), nunca tendencia.
 COMPARACOES EM 3 NIVEIS: semana x semana, MES x MES e TRIMESTRE x TRIMESTRE. Periodos '(parcial)' so como observacao.
+MODALIDADES: ciclismo (rua e INDOOR/spinning, que conta como pedal mas sem km reais), FORCA (musculacao) e BOXE (treino intermitente de alta intensidade: carga pela FC; conta como condicionamento, nao como pedal nem forca). Cite cada modalidade pelo nome.
 TREINOS: NAO analise treino a treino. AGRUPE sessoes parecidas em 1 linha e detalhe pela data so o que fugiu do padrao (recorde, carga muito acima/abaixo, modalidade nova) e os pedais.
 RELACOES TREINO x RECUPERACAO: cite APENAS relacoes presentes na secao RELACOES (com a forca), como 'associacao', nunca causa. 'Desprezivel' = os dados NAO mostram relacao.
 CONTEXTO DE VIDA: ele viaja muito a trabalho (voos noturnos, fusos) e tem jantares de negocios, as vezes com alcool. A noite seguinte a um dia marcado em CONTEXTO esta EXPLICADA: cite em 1 linha, nao trate como tendencia e ajuste o treino do dia seguinte (mais leve), sem moralizar.
@@ -53,16 +54,26 @@ function vereditoHW(){
 }
 const fmtH=h=>h==null?"-":(Math.round(h*10)/10).toString().replace(".",",");
 
+// modalidade de exibicao: boxe e ciclismo indoor aparecem separados (o Huawei manda via Intervals)
+const BOXE_T=/box|muay/, INDOOR_T=/indoor_cycling|virtual_ride|spin/;
+function modal(x){ const t=(x.tipo||"").toLowerCase();
+  if(BOXE_T.test(t)) return "boxe";
+  if(x.cat==="ciclismo") return INDOOR_T.test(t)?"indoor":"ciclismo";
+  return x.cat==="forca"?"forca":"outro"; }
+const MODAL_ROT={ciclismo:"ciclismo",indoor:"ciclismo indoor",forca:"forca",boxe:"boxe",outro:"outro"};
 function _bucketsJS(gran){
   const kf=keyFnG(gran), m=new Map();
-  const E=k=>{ if(!m.has(k)) m.set(k,{k,carga:0,sono:[],sscore:[],stress:[],fcrep:[],bba:[],bbb:[],hrv:[],fcmax:[],passos:[],cal:[],cic_h:0,for_h:0,cic_n:0,for_n:0,km:0,vo2:null}); return m.get(k); };
+  const E=k=>{ if(!m.has(k)) m.set(k,{k,carga:0,sono:[],sscore:[],stress:[],fcrep:[],bba:[],bbb:[],hrv:[],fcmax:[],passos:[],cal:[],cic_h:0,for_h:0,cic_n:0,for_n:0,ind_h:0,ind_n:0,box_h:0,box_n:0,km:0,vo2:null}); return m.get(k); };
   for(const r of (ANALISE.daily||[])){const b=E(kf(r.d)); b.carga+=r.carga||0;
     if(r.sono!=null)b.sono.push(r.sono); if(r.sono_score!=null)b.sscore.push(r.sono_score); if(r.stress!=null)b.stress.push(r.stress); if(r.fcrep!=null)b.fcrep.push(r.fcrep);
     if(r.bb_alta!=null)b.bba.push(r.bb_alta); if(r.bb_baixa!=null)b.bbb.push(r.bb_baixa); if(r.hrv!=null)b.hrv.push(r.hrv);
     if(r.passos!=null)b.passos.push(r.passos); if(r.cal!=null)b.cal.push(r.cal);}
   for(const x of (ANALISE.ativs||[])){const b=E(kf(x.d));
     if(x.hrmax)b.fcmax.push(x.hrmax);
-    if(x.cat==="ciclismo"){b.cic_h+=x.h;b.cic_n++;b.km+=x.km||0;} else if(x.cat==="forca"){b.for_h+=x.h;b.for_n++;}}
+    const md=modal(x);
+    if(md==="ciclismo"||md==="indoor"){b.cic_h+=x.h;b.cic_n++;if(md==="indoor"){b.ind_h+=x.h;b.ind_n++;}else b.km+=x.km||0;}
+    else if(md==="forca"){b.for_h+=x.h;b.for_n++;}
+    else if(md==="boxe"){b.box_h+=x.h;b.box_n++;}}
   for(const v of (ANALISE.vo2_xy||[])){const k=kf(v.d); if(m.has(k))m.get(k).vo2=v.v;}
   return [...m.keys()].sort().map(k=>m.get(k));
 }
@@ -90,7 +101,8 @@ function digest(a){
   if(!a) return "Sem dados ainda.";
   const p=a.perfil||{},r=a.resumo||{},sd=a.saude||{},L=[];
   L.push(`PERFIL: idade ${p.idade}, sexo ${p.sexo}, FC max ${p.fc_max}, FC repouso ${p.fc_repouso}, FTP ${p.ftp||"sem medidor de potencia"}`);
-  L.push(`JANELA: ${a.dias} dias ate ${a.gerado_em} | ${r.n_atividades} atividades (${r.n_ciclismo} pedais, ${r.n_forca} forca) | ${r.horas_total}h | ACWR atual ${r.acwr_atual}`);
+  const cnt={}; (a.ativs||[]).forEach(x=>{const m=modal(x); cnt[m]=(cnt[m]||0)+1;});
+  L.push(`JANELA: ${a.dias} dias ate ${a.gerado_em} | ${r.n_atividades} atividades (${(cnt.ciclismo||0)} pedais de rua, ${(cnt.indoor||0)} ciclismo indoor, ${(cnt.forca||0)} forca, ${(cnt.boxe||0)} boxe, ${(cnt.outro||0)} outras) | ${r.horas_total}h | ACWR atual ${r.acwr_atual}`);
   // PRONTIDAO: sono e FC de repouso por noite (Garmin quando o Fenix foi usado; senao Huawei D2 = [H])
   try{
     const ref=a.gerado_em||hojeLocal(), dl=(a.daily||[]);
@@ -160,28 +172,28 @@ function digest(a){
     const hojeWk=wkKeyG(hojeISO);
     const sem=_bucketsJS("sem").filter(b=>b.k!==hojeWk).slice(-12);
     L.push("SEMANA A SEMANA (apenas semanas COMPLETAS; a semana em curso foi omitida; recuperacao em MEDIANA):");
-    sem.forEach(b=>L.push(`  ${b.k}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
+    sem.forEach(b=>L.push(`  ${b.k}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}${b.ind_n?`, ${b.ind_n} indoor`:""}), forca ${b.for_n}x, boxe ${b.box_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
   }catch(e){ console.error("digest semana-a-semana falhou:",e); }
   // mes a mes (ultimos 7; o mes em curso e marcado como parcial)
   try{
     const mesAtual=hojeISO.slice(0,7);
     const ms=_bucketsJS("mes").slice(-7);
     L.push("MES A MES (recuperacao em MEDIANA; compare mes x mes anterior e mesmo mes de antes):");
-    ms.forEach(b=>L.push(`  ${b.k}${b.k===mesAtual?" (parcial)":""}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
+    ms.forEach(b=>L.push(`  ${b.k}${b.k===mesAtual?" (parcial)":""}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}${b.ind_n?`, ${b.ind_n} indoor`:""}), forca ${b.for_n}x, boxe ${b.box_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
   }catch(e){ console.error("digest mes-a-mes falhou:",e); }
   // trimestre a trimestre (o trimestre em curso e marcado como parcial)
   try{
     const kfT=keyFnG("tri"); const triAtual=kfT(hojeISO);
     const ts=_bucketsJS("tri").slice(-6);
     L.push("TRIMESTRE A TRIMESTRE (recuperacao em MEDIANA; visao de longo prazo):");
-    ts.forEach(b=>L.push(`  ${b.k}${b.k===triAtual?" (parcial)":""}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}), forca ${b.for_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
+    ts.forEach(b=>L.push(`  ${b.k}${b.k===triAtual?" (parcial)":""}: carga ${Math.round(b.carga)}, pedal ${b.cic_h.toFixed(1)}h(${b.cic_n}${b.ind_n?`, ${b.ind_n} indoor`:""}), forca ${b.for_n}x, boxe ${b.box_n}x, km ${Math.round(b.km)}, sono ${medN(b.sono)??"-"}h, FCrep ${medN(b.fcrep)??"-"}, HRV ${medN(b.hrv)??"-"}, VO2 ${b.vo2??"-"}`));
   }catch(e){ console.error("digest tri-a-tri falhou:",e); }
   // atividades recentes detalhadas (ultimas 15)
   const ats=(a.ativs||[]).slice().sort((x,y)=>(x.d<y.d?-1:(x.d>y.d?1:0))).slice(-20);
   if(ats.length){
     L.push("ATIVIDADES RECENTES (mais novas por ultimo):");
     ats.forEach(x=>{
-      const partes=[`${x.d} "${x.nome||x.tipo||x.cat}" [${x.cat}]`, `${(x.h*60).toFixed(0)}min`];
+      const partes=[`${x.d} "${x.nome||x.tipo||x.cat}" [${MODAL_ROT[modal(x)]}]`, `${(x.h*60).toFixed(0)}min`];
       if(x.km) partes.push(`${x.km}km`);
       if(x.hr) partes.push(`FCmed ${x.hr}${x.hrmax?("/max "+x.hrmax):""}`);
       if(x.pot) partes.push(`pot ${x.pot}W${x.np?("/NP "+x.np):""}`);
@@ -314,12 +326,13 @@ function renderPainel(){
   if(!ANALISE){ $("painelVazio").textContent="Ainda nao recebi seus dados. Rode o app no PC (rodar.bat) para enviar."; return; }
   $("painelVazio").textContent="";
   const r=ANALISE.resumo||{}, sd=ANALISE.saude||{};
+  const cM={}; (ANALISE.ativs||[]).forEach(x=>{const m=modal(x); cM[m]=(cM[m]||0)+1;});
   const kp=[
-    {l:"Atividades",v:r.n_atividades,u:"",sub:"último ano"},
-    {l:"Pedais",v:r.n_ciclismo,u:"",sub:"ciclismo"},
-    {l:"Força",v:r.n_forca,u:"",sub:"sessões"},
+    {l:"Atividades",v:r.n_atividades,u:"",sub:"último ano"+(r.horas_total!=null?" · "+Math.round(r.horas_total)+" h":"")},
+    {l:"Pedais",v:(cM.ciclismo||0)+(cM.indoor||0),u:"",sub:(cM.indoor?cM.indoor+" indoor (spinning)":"ciclismo")},
+    {l:"Força",v:cM.forca||0,u:"",sub:"musculação"},
+    {l:"Boxe",v:cM.boxe||0,u:"",sub:"sessões"},
     {l:"ACWR",v:r.acwr_atual!=null?Number(r.acwr_atual).toFixed(2):"--",u:"",sub:"carga aguda/crônica"},
-    {l:"Horas",v:r.horas_total!=null?Math.round(r.horas_total):"--",u:r.horas_total!=null?"h":"",sub:"de treino no ano"},
     {l:"Km pedal",v:r.km_ciclismo!=null?Math.round(r.km_ciclismo):"--",u:"",sub:"último ano"}];
   const kpiBox=$("kpis"); kpiBox.replaceChildren();
   for(const k of kp){
@@ -351,7 +364,7 @@ function renderPainel(){
       document.getElementById("nextP").disabled=(OFFP<=0);
     }
   }
-  const linhas=[["Pedais",b=>b.cic_n],["Pedal h",b=>+b.cic_h.toFixed(1)],["Forca",b=>b.for_n],
+  const linhas=[["Pedais",b=>b.cic_n],["Indoor",b=>b.ind_n],["Pedal h",b=>+b.cic_h.toFixed(1)],["Força",b=>b.for_n],["Boxe",b=>b.box_n],
     ["km",b=>Math.round(b.km)],["Carga",b=>Math.round(b.carga)],["VO2",b=>b.vo2],
     ["FC rep",b=>medN(b.fcrep)],["Sono h",b=>medN(b.sono)]];
   const cap={dia:"dia",sem:"semana",mes:"mes",tri:"trimestre",ano:"ano",tudo:"mes"}[GRANP];
@@ -390,10 +403,10 @@ function renderPainel(){
   const ln=(cor)=>({borderColor:cor,backgroundColor:"transparent",borderWidth:2.4,tension:.4,pointRadius:0,spanGaps:true});
   const mc=$("maisCharts");
   if(mc){ mc.replaceChildren();
-    const cicH=B.map(b=>+b.cic_h.toFixed(1)), forH=B.map(b=>+b.for_h.toFixed(1));
-    if(cicH.some(v=>v>0)||forH.some(v=>v>0)) addChartCard(mc,"Volume de treino (h)",{type:"bar",data:{labels:lab,datasets:[
-      {label:"Ciclismo",data:cicH,backgroundColor:ACC,borderRadius:5,borderSkipped:false,maxBarThickness:22},
-      {label:"Força",data:forH,backgroundColor:AMBER,borderRadius:5,borderSkipped:false,maxBarThickness:22}]},options:{plugins:legPt,scales:{x:{...noX,stacked:true},y:{...softY,stacked:true,beginAtZero:true}}}});
+    const rua=B.map(b=>+(b.cic_h-b.ind_h).toFixed(1)), indH=B.map(b=>+b.ind_h.toFixed(1)), forH=B.map(b=>+b.for_h.toFixed(1)), boxH=B.map(b=>+b.box_h.toFixed(1));
+    const bar=(label,data,cor)=>({label,data,backgroundColor:cor,borderRadius:5,borderSkipped:false,maxBarThickness:22});
+    const dsV=[bar("Ciclismo",rua,ACC),bar("Ciclismo indoor",indH,"#ff9f7a"),bar("Força",forH,AMBER),bar("Boxe",boxH,PURPLE)].filter(d=>d.data.some(v=>v>0));
+    if(dsV.length) addChartCard(mc,"Volume de treino (h)",{type:"bar",data:{labels:lab,datasets:dsV},options:{plugins:legPt,scales:{x:{...noX,stacked:true},y:{...softY,stacked:true,beginAtZero:true}}}});
     const km=B.map(b=>Math.round(b.km));
     if(km.some(v=>v>0)) addChartCard(mc,"Distância pedalada (km)",{type:"bar",data:{labels:lab,datasets:[{data:km,backgroundColor:ACC,borderRadius:6,borderSkipped:false,maxBarThickness:22}]},options:{plugins:{legend:{display:false}},scales:{x:noX,y:{...softY,beginAtZero:true}}}});
     const vo2=B.map(b=>b.vo2);
